@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Célula Imparáveis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Poppins:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --bg-deep:#0d0417;
+    --bg-mid:#1e0a35;
+    --bg-mid2:#2b0f4a;
+    --purple-glow:#8b3bf0;
+    --purple-soft:#a06be0;
+    --gold:#f0c860;
+    --gold-deep:#c9992e;
+    --gold-bright:#ffe9a8;
+    --text-light:#f3ead8;
+    --text-dim:#c9b8de;
+    --danger:#e0637a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:
+      radial-gradient(ellipse at 50% 0%, var(--bg-mid2) 0%, var(--bg-deep) 60%),
+      var(--bg-deep);
+    color:var(--text-light);
+    font-family:'Poppins', sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* floating gold sparks */
+  .spark{
+    position:fixed;
+    width:3px; height:3px;
+    background:var(--gold);
+    border-radius:50%;
+    box-shadow:0 0 8px 2px rgba(240,200,96,0.7);
+    opacity:0;
+    pointer-events:none;
+    animation:rise linear infinite;
+    z-index:1;
+  }
+  @keyframes rise{
+    0%{transform:translateY(0) translateX(0); opacity:0;}
+    10%{opacity:.9;}
+    90%{opacity:.5;}
+    100%{transform:translateY(-100vh) translateX(var(--drift,20px)); opacity:0;}
+  }
+
+  .wrap{
+    max-width:520px;
+    margin:0 auto;
+    padding:0 22px 60px;
+    position:relative;
+    z-index:2;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:40px 0 30px;
+  }
+  .crown-wrap{
+    position:relative;
+    width:170px; height:170px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:6px;
+  }
+  .crown-glow{
+    position:absolute;
+    width:180px; height:180px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(139,59,240,0.55) 0%, rgba(139,59,240,0) 70%);
+    animation:pulse 3.2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{transform:scale(1); opacity:.8;}
+    50%{transform:scale(1.18); opacity:1;}
+  }
+  .crown-svg{ position:relative; z-index:2; width:110px; filter:drop-shadow(0 0 10px rgba(240,200,96,.6)); }
+
+  .eyebrow{
+    font-family:'Cinzel', serif;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    font-size:12.5px;
+    color:var(--purple-soft);
+    margin-top:14px;
+  }
+  h1.title{
+    font-family:'Cinzel', serif;
+    font-weight:900;
+    font-size:clamp(2.6rem, 12vw, 3.6rem);
+    line-height:.95;
+    letter-spacing:.01em;
+    margin-top:6px;
+    background:linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 45%, var(--gold-deep) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    text-shadow:0 2px 24px rgba(240,200,96,.25);
+  }
+  .subtitle{
+    margin-top:16px;
+    color:var(--text-dim);
+    font-size:15.5px;
+    line-height:1.6;
+    max-width:340px;
+  }
+  .subtitle b{ color:var(--text-light); }
+
+  .cta-btn{
+    margin-top:34px;
+    background:linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
+    color:#2a1500;
+    border:none;
+    font-family:'Poppins', sans-serif;
+    font-weight:700;
+    font-size:16px;
+    padding:16px 34px;
+    border-radius:50px;
+    cursor:pointer;
+    box-shadow:0 10px 30px rgba(212,166,58,.35), 0 0 0 1px rgba(255,255,255,.08) inset;
+    transition:transform .15s ease, box-shadow .15s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .cta-btn:active{ transform:scale(.96); }
+
+  .scroll-hint{
+    margin-top:26px;
+    font-size:12px;
+    color:var(--text-dim);
+    opacity:.7;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+  }
+  .scroll-hint span{
+    width:1px; height:26px;
+    background:linear-gradient(var(--purple-soft), transparent);
+    animation:bob 1.6s ease-in-out infinite;
+  }
+  @keyframes bob{ 0%,100%{opacity:.3;} 50%{opacity:1;} }
+
+  .skip-link{
+    background:none;
+    border:none;
+    margin-top:22px;
+    color:var(--text-dim);
+    font-size:12.5px;
+    text-decoration:underline;
+    text-decoration-color:rgba(160,107,224,.5);
+    cursor:pointer;
+    font-family:'Poppins', sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    max-width:260px;
+    line-height:1.5;
+  }
+
+  /* ---------- VERSE BOX / MODAL ---------- */
+  .verse-box{
+    margin-top:22px;
+    background:linear-gradient(160deg, rgba(139,59,240,.16), rgba(139,59,240,.05));
+    border:1px solid rgba(160,107,224,.35);
+    border-radius:16px;
+    padding:20px;
+    text-align:left;
+  }
+  .verse-box .vb-label{
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--purple-soft);
+    font-weight:700;
+  }
+  .verse-box p.vb-text{
+    font-family:'Cinzel', serif;
+    font-size:15.5px;
+    line-height:1.6;
+    color:var(--gold-bright);
+    margin-top:10px;
+    font-style:italic;
+  }
+  .verse-box p.vb-ref{
+    font-size:12.5px;
+    color:var(--text-dim);
+    margin-top:8px;
+    font-weight:600;
+  }
+
+  .whats-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    margin-top:14px;
+    background:#25D366;
+    color:#0a2e17;
+    font-weight:700;
+    font-size:14.5px;
+    padding:13px;
+    border-radius:12px;
+    text-decoration:none;
+    width:100%;
+  }
+
+  #verseOverlay{
+    position:fixed; inset:0;
+    background:rgba(6,2,14,.94);
+    z-index:60;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  #verseOverlay.show{ display:flex; }
+  .verse-modal{
+    max-width:400px;
+    width:100%;
+    background:linear-gradient(160deg, var(--bg-mid2), var(--bg-deep));
+    border:1px solid rgba(240,200,96,.25);
+    border-radius:20px;
+    padding:28px 24px;
+    text-align:center;
+  }
+  .verse-modal .vm-title{
+    font-family:'Cinzel', serif;
+    font-size:19px;
+    color:var(--gold-bright);
+    font-weight:700;
+  }
+  .verse-modal .vm-sub{
+    color:var(--text-dim);
+    font-size:13px;
+    margin-top:8px;
+    line-height:1.6;
+  }
+  .verse-modal .verse-box{ margin-top:20px; text-align:center; }
+  .vm-close{
+    margin-top:16px;
+    background:none;
+    border:1px solid rgba(255,255,255,.18);
+    color:var(--text-dim);
+    padding:11px;
+    border-radius:12px;
+    width:100%;
+    cursor:pointer;
+    font-family:'Poppins', sans-serif;
+  }
+
+  /* ---------- INFO CARDS ---------- */
+  .info-section{ padding:20px 0 10px; }
+  .info-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:6px;
+  }
+  .info-card{
+    background:linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+    border:1px solid rgba(240,200,96,.18);
+    border-radius:16px;
+    padding:18px 14px;
+    text-align:center;
+  }
+  .info-card .ic-label{
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--purple-soft);
+    font-weight:600;
+  }
+  .info-card .ic-value{
+    font-family:'Cinzel', serif;
+    font-weight:700;
+    font-size:17px;
+    color:var(--gold-bright);
+    margin-top:6px;
+    line-height:1.3;
+  }
+  .map-link{
+    display:block;
+    text-align:center;
+    margin-top:14px;
+    color:var(--text-dim);
+    font-size:13.5px;
+    text-decoration:underline;
+    text-decoration-color:rgba(240,200,96,.4);
+  }
+
+  /* ---------- FORM SECTION ---------- */
+  .card{
+    background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+    border:1px solid rgba(240,200,96,.16);
+    border-radius:20px;
+    padding:26px 22px;
+    margin-top:26px;
+    box-shadow:0 20px 50px rgba(0,0,0,.35);
+  }
+  .step{ display:none; animation:fadeUp .45s ease both; }
+  .step.active{ display:block; }
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .step-title{
+    font-family:'Cinzel', serif;
+    font-size:21px;
+    font-weight:700;
+    color:var(--gold-bright);
+    line-height:1.3;
+  }
+  .step-sub{
+    color:var(--text-dim);
+    font-size:13.5px;
+    margin-top:6px;
+    margin-bottom:20px;
+  }
+  label{
+    display:block;
+    font-size:12.5px;
+    color:var(--purple-soft);
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    font-weight:600;
+    margin:16px 0 6px;
+  }
+  label:first-of-type{ margin-top:0; }
+  input[type=text], input[type=tel], input[type=number], select{
+    width:100%;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(240,200,96,.25);
+    color:var(--text-light);
+    font-family:'Poppins', sans-serif;
+    font-size:15.5px;
+    padding:13px 14px;
+    border-radius:12px;
+    outline:none;
+    transition:border-color .2s, background .2s;
+  }
+  input::placeholder{ color:#8a7ba3; }
+  input:focus, select:focus{
+    border-color:var(--gold);
+    background:rgba(255,255,255,.09);
+  }
+  select{ appearance:none; -webkit-appearance:none; }
+  .check-row{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin-top:20px;
+    background:rgba(139,59,240,.12);
+    border:1px solid rgba(139,59,240,.3);
+    border-radius:12px;
+    padding:14px;
+  }
+  .check-row input{ width:19px; height:19px; margin-top:2px; accent-color:var(--gold); flex-shrink:0; }
+  .check-row p{ font-size:13px; color:var(--text-dim); line-height:1.5; }
+
+  .btn-row{
+    display:flex;
+    gap:10px;
+    margin-top:24px;
+  }
+  .btn{
+    flex:1;
+    border:none;
+    border-radius:14px;
+    padding:15px;
+    font-family:'Poppins', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .15s ease, opacity .15s ease;
+  }
+  .btn:active{ transform:scale(.97); }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
+    color:#2a1500;
+  }
+  .btn-ghost{
+    flex:.5;
+    background:transparent;
+    color:var(--text-dim);
+    border:1px solid rgba(255,255,255,.15);
+  }
+  .error-msg{
+    color:var(--danger);
+    font-size:12.5px;
+    margin-top:10px;
+    display:none;
+  }
+
+  /* ---------- CONFIRMATION ---------- */
+  .confirm-crown{ width:74px; margin:0 auto 14px; display:block; filter:drop-shadow(0 0 12px rgba(240,200,96,.5)); }
+  .confirm-title{
+    font-family:'Cinzel', serif;
+    text-align:center;
+    font-size:24px;
+    font-weight:800;
+    color:var(--gold-bright);
+  }
+  .confirm-name{ color:var(--purple-soft); }
+  .confirm-sub{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:14px;
+    margin-top:10px;
+    line-height:1.6;
+  }
+  .confirm-details{
+    margin-top:22px;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(240,200,96,.2);
+    border-radius:14px;
+    padding:16px;
+  }
+  .confirm-row{
+    display:flex;
+    justify-content:space-between;
+    padding:8px 0;
+    font-size:14px;
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .confirm-row:last-child{ border-bottom:none; }
+  .confirm-row span:first-child{ color:var(--text-dim); }
+  .confirm-row span:last-child{ font-weight:600; text-align:right; }
+
+  footer{
+    text-align:center;
+    padding:36px 0 10px;
+    font-size:11px;
+    color:#5a4c72;
+  }
+  footer button{
+    background:none; border:none;
+    color:#5a4c72;
+    font-size:11px;
+    cursor:pointer;
+    text-decoration:underline;
+  }
+
+  /* ---------- ADMIN ---------- */
+  #adminOverlay{
+    position:fixed; inset:0;
+    background:rgba(6,2,14,.96);
+    z-index:50;
+    display:none;
+    overflow-y:auto;
+    padding:24px 18px 60px;
+  }
+  #adminOverlay.show{ display:block; }
+  .admin-box{ max-width:640px; margin:0 auto; }
+  .admin-box h2{ font-family:'Cinzel', serif; color:var(--gold-bright); font-size:22px; }
+  .admin-box table{ width:100%; border-collapse:collapse; margin-top:16px; font-size:12.5px; }
+  .admin-box th, .admin-box td{ border:1px solid rgba(240,200,96,.2); padding:8px; text-align:left; }
+  .admin-box th{ color:var(--gold); font-family:'Poppins'; font-weight:600; }
+  .admin-actions{ display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .admin-actions button{
+    background:linear-gradient(135deg, var(--gold), var(--gold-deep));
+    border:none; color:#2a1500; font-weight:700; padding:10px 16px; border-radius:10px; cursor:pointer;
+  }
+  .admin-actions button.close{ background:transparent; border:1px solid rgba(255,255,255,.2); color:var(--text-dim); }
+  #passGate{ max-width:280px; margin:0 auto; text-align:center; padding-top:60px; }
+  #passGate input{ margin-top:14px; }
+  #passGate button{ margin-top:14px; width:100%; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="sparkContainer"></div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="crown-wrap">
+      <div class="crown-glow"></div>
+      <svg class="crown-svg" viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 70 L6 30 L26 46 L36 18 L50 40 L64 18 L74 46 L94 30 L90 70 Z" fill="url(#g1)" stroke="#c9992e" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="50" cy="10" r="6" fill="url(#g1)" stroke="#c9992e" stroke-width="1.2"/>
+        <rect x="8" y="70" width="84" height="7" rx="2" fill="url(#g1)" stroke="#c9992e" stroke-width="1.2"/>
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="0" y2="80" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#ffe9a8"/>
+            <stop offset="1" stop-color="#c9992e"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <div class="eyebrow">Uma Geração Imparável</div>
+    <h1 class="title">CÉLULA<br>IMPARÁVEIS</h1>
+    <p class="subtitle">Um espaço pra adolescentes de <b>12 a 17 anos</b> crescerem juntos, fazerem amizades de verdade e descobrirem que dá pra ser diferente do mundo. Toda semana, sem enrolação.</p>
+    <button class="cta-btn" onclick="goToStep(1)">Quero fazer parte</button>
+    <button class="skip-link" onclick="openVerseModal()">Ainda não é o momento de se inscrever? Toque aqui</button>
+    <div class="scroll-hint"><span></span>role pra saber mais</div>
+  </section>
+
+  <!-- INFO -->
+  <section class="info-section">
+    <div class="info-grid" style="grid-template-columns:1fr;">
+      <div class="info-card">
+        <div class="ic-label">Quando</div>
+        <div class="ic-value">Toda quinta-feira<br>19:30</div>
+      </div>
+    </div>
+    <a class="map-link" href="https://www.instagram.com/sub__legacy?igsi=NmJ4Z2R4Z2VxaHJx&utm_source=qr" target="_blank" rel="noopener">📷 Para mais informações, entre em contato através do Instagram</a>
+  </section>
+
+  <!-- FORM CARD -->
+  <div class="card" id="formCard">
+
+    <!-- STEP 1: nome -->
+    <div class="step active" id="step1">
+      <div class="step-title">Antes de tudo, qual é o seu nome? 👑</div>
+      <div class="step-sub">É rapidinho — menos de 1 minuto.</div>
+      <label>Seu nome</label>
+      <input type="text" id="f_nome" placeholder="Digite seu nome">
+      <div class="error-msg" id="err1">Escreve seu nome pra gente continuar 🙂</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="validateStep1()">Continuar</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: idade + contato -->
+    <div class="step" id="step2">
+      <div class="step-title">Show, <span id="nomeEcho1" class="confirm-name"></span>! 🔥</div>
+      <div class="step-sub">Agora conta um pouco mais sobre você.</div>
+      <label>Quantos anos você tem?</label>
+      <input type="number" id="f_idade" placeholder="Ex: 14" min="9" max="19">
+      <label>Seu WhatsApp (ou o de alguém da sua confiança)</label>
+      <input type="tel" id="f_whats" placeholder="(00) 00000-0000">
+      <label>Alguém te convidou pra célula?</label>
+      <input type="text" id="f_indicacao" placeholder="Nome de quem te chamou (opcional)">
+      <div class="error-msg" id="err2">Preenche idade e WhatsApp pra continuar.</div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goToStep(1)">Voltar</button>
+        <button class="btn btn-primary" onclick="submitForm()">Confirmar presença</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: confirmação -->
+    <div class="step" id="step3">
+      <svg class="confirm-crown" viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 70 L6 30 L26 46 L36 18 L50 40 L64 18 L74 46 L94 30 L90 70 Z" fill="url(#g2)" stroke="#c9992e" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="50" cy="10" r="6" fill="url(#g2)" stroke="#c9992e" stroke-width="1.2"/>
+        <rect x="8" y="70" width="84" height="7" rx="2" fill="url(#g2)" stroke="#c9992e" stroke-width="1.2"/>
+        <defs>
+          <linearGradient id="g2" x1="0" y1="0" x2="0" y2="80" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#ffe9a8"/><stop offset="1" stop-color="#c9992e"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="confirm-title">Você está dentro, <span id="nomeEcho2" class="confirm-name"></span>!</div>
+      <p class="confirm-sub">Guarda esses dados. Te esperamos de braços abertos.</p>
+      <div class="confirm-details">
+        <div class="confirm-row"><span>Célula</span><span>Imparáveis</span></div>
+        <div class="confirm-row"><span>Dia</span><span>Toda quinta-feira</span></div>
+        <div class="confirm-row"><span>Horário</span><span>19:30</span></div>
+      </div>
+      <div class="verse-box">
+        <div class="vb-label">Palavra de fortalecimento pra você</div>
+        <p class="vb-text" id="confirmVerseText"></p>
+        <p class="vb-ref" id="confirmVerseRef"></p>
+      </div>
+      <a class="whats-btn" style="background:linear-gradient(135deg,#f0c860,#c9992e); color:#2a1500;" href="https://www.instagram.com/sub__legacy?igsi=NmJ4Z2R4Z2VxaHJx&utm_source=qr" target="_blank" rel="noopener">📷 Mais informações no Instagram</a>
+    </div>
+
+  </div>
+
+  <footer>
+    Célula Imparáveis — uma geração imparável
+    <br><button onclick="openGate()">área da liderança</button>
+  </footer>
+</div>
+
+<!-- ADMIN OVERLAY -->
+<div id="adminOverlay">
+  <div id="passGate">
+    <div class="step-title">Área da liderança</div>
+    <p class="step-sub">Digite a senha</p>
+    <input type="text" id="passInput" placeholder="senha">
+    <button class="btn btn-primary" onclick="checkPass()">Entrar</button>
+    <div class="error-msg" id="passErr">Senha incorreta.</div>
+    <br><button style="margin-top:20px;background:none;border:none;color:#5a4c72;text-decoration:underline;cursor:pointer;" onclick="closeGate()">fechar</button>
+  </div>
+  <div class="admin-box" id="adminBox" style="display:none">
+    <h2>Inscrições — Célula Imparáveis</h2>
+    <div class="admin-actions">
+      <button onclick="loadAdmin()">Atualizar lista</button>
+      <button onclick="exportCSV()">Baixar planilha (CSV)</button>
+      <button class="close" onclick="closeGate()">Fechar</button>
+    </div>
+    <div id="adminContent">Carregando...</div>
+  </div>
+</div>
+
+<!-- VERSE MODAL (quem ainda não quer se inscrever) -->
+<div id="verseOverlay">
+  <div class="verse-modal">
+    <div class="vm-title">Tudo bem esperar 🕊️</div>
+    <p class="vm-sub">Antes de você ir, deixamos essa palavra com carinho.</p>
+    <div class="verse-box" id="skipVerseBox">
+      <div class="vb-label">Palavra de fortalecimento</div>
+      <p class="vb-text" id="skipVerseText"></p>
+      <p class="vb-ref" id="skipVerseRef"></p>
+    </div>
+    <a class="whats-btn" style="background:linear-gradient(135deg,#f0c860,#c9992e); color:#2a1500;" href="https://www.instagram.com/sub__legacy?igsi=NmJ4Z2R4Z2VxaHJx&utm_source=qr" target="_blank" rel="noopener">📷 Mais informações no Instagram</a>
+    <button class="vm-close" onclick="closeVerseModal()">Fechar</button>
+  </div>
+</div>
+
+<script>
+  const VERSES = [
+    { text: "De que maneira poderá o jovem guardar puro o seu caminho? Observando-o segundo a tua palavra.", ref: "Salmos 119:9 | NAA" },
+    { text: "Porque eu, o SENHOR, seu Deus, o tomo pela mão direita e lhe digo: 'Não tenha medo, pois eu o ajudarei.'", ref: "Isaías 41:13 | NAA" },
+    { text: "Venham a mim todos vocês que estão cansados e sobrecarregados, e eu os aliviarei.", ref: "Mateus 11:28 | NAA" },
+    { text: "O meu socorro vem do SENHOR, que fez o céu e a terra.", ref: "Salmos 121:2 | NAA" },
+    { text: "Sabemos que todas as coisas cooperam para o bem daqueles que amam a Deus, daqueles que são chamados segundo o seu propósito.", ref: "Romanos 8:28 | NAA" }
+  ];
+  function pickVerse(){ return VERSES[Math.floor(Math.random()*VERSES.length)]; }
+
+  function openVerseModal(){
+    const v = pickVerse();
+    document.getElementById('skipVerseText').textContent = '"' + v.text + '"';
+    document.getElementById('skipVerseRef').textContent = v.ref;
+    document.getElementById('verseOverlay').classList.add('show');
+  }
+  function closeVerseModal(){
+    document.getElementById('verseOverlay').classList.remove('show');
+  }
+</script>
+
+<script>
+  // sparks
+  const sparkContainer = document.getElementById('sparkContainer');
+  for(let i=0;i<22;i++){
+    const s = document.createElement('div');
+    s.className='spark';
+    s.style.left = Math.random()*100+'vw';
+    s.style.bottom = '-10px';
+    s.style.setProperty('--drift', (Math.random()*60-30)+'px');
+    s.style.animationDuration = (8+Math.random()*10)+'s';
+    s.style.animationDelay = (Math.random()*10)+'s';
+    sparkContainer.appendChild(s);
+  }
+
+  let currentStep = 0;
+  function goToStep(n){
+    document.querySelectorAll('.step').forEach(el=>el.classList.remove('active'));
+    document.getElementById('step'+n).classList.add('active');
+    currentStep = n;
+    document.getElementById('formCard').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function validateStep1(){
+    const nome = document.getElementById('f_nome').value.trim();
+    const err = document.getElementById('err1');
+    if(!nome){ err.style.display='block'; return; }
+    err.style.display='none';
+    document.getElementById('nomeEcho1').textContent = nome.split(' ')[0];
+    goToStep(2);
+  }
+
+  async function submitForm(){
+    const idade = document.getElementById('f_idade').value.trim();
+    const whats = document.getElementById('f_whats').value.trim();
+    const err = document.getElementById('err2');
+    if(!idade || !whats){ err.style.display='block'; return; }
+    err.style.display='none';
+
+    const nome = document.getElementById('f_nome').value.trim();
+    const data = {
+      nome,
+      idade,
+      whatsapp: whats,
+      indicadoPor: document.getElementById('f_indicacao').value.trim(),
+      timestamp: new Date().toISOString()
+    };
+
+    const key = 'inscricao:' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+    try{
+      await window.storage.set(key, JSON.stringify(data), true);
+    }catch(e){
+      console.error('Falha ao salvar inscrição', e);
+    }
+
+    document.getElementById('nomeEcho2').textContent = nome.split(' ')[0];
+    const v = pickVerse();
+    document.getElementById('confirmVerseText').textContent = '"' + v.text + '"';
+    document.getElementById('confirmVerseRef').textContent = v.ref;
+    goToStep(3);
+  }
+
+  // ---- ADMIN ----
+  const ADMIN_PASS = 'imparaveis25';
+  function openGate(){
+    document.getElementById('adminOverlay').classList.add('show');
+    document.getElementById('passGate').style.display='block';
+    document.getElementById('adminBox').style.display='none';
+  }
+  function closeGate(){
+    document.getElementById('adminOverlay').classList.remove('show');
+  }
+  function checkPass(){
+    const val = document.getElementById('passInput').value;
+    if(val === ADMIN_PASS){
+      document.getElementById('passGate').style.display='none';
+      document.getElementById('adminBox').style.display='block';
+      loadAdmin();
+    }else{
+      document.getElementById('passErr').style.display='block';
+    }
+  }
+
+  let cachedRows = [];
+  async function loadAdmin(){
+    const content = document.getElementById('adminContent');
+    content.textContent = 'Carregando...';
+    try{
+      const list = await window.storage.list('inscricao:', true);
+      const keys = (list && list.keys) ? list.keys : [];
+      cachedRows = [];
+      for(const k of keys){
+        try{
+          const r = await window.storage.get(k, true);
+          if(r && r.value) cachedRows.push(JSON.parse(r.value));
+        }catch(e){}
+      }
+      cachedRows.sort((a,b)=> new Date(b.timestamp) - new Date(a.timestamp));
+      renderTable();
+    }catch(e){
+      content.textContent = 'Nenhuma inscrição encontrada ainda.';
+    }
+  }
+
+  function renderTable(){
+    const content = document.getElementById('adminContent');
+    if(cachedRows.length === 0){
+      content.textContent = 'Nenhuma inscrição ainda.';
+      return;
+    }
+    let html = '<table><tr><th>Nome</th><th>Idade</th><th>WhatsApp</th><th>Indicado por</th><th>Data</th></tr>';
+    cachedRows.forEach(r=>{
+      html += `<tr><td>${escapeHtml(r.nome)}</td><td>${escapeHtml(r.idade)}</td><td>${escapeHtml(r.whatsapp)}</td><td>${escapeHtml(r.indicadoPor||'-')}</td><td>${new Date(r.timestamp).toLocaleString('pt-BR')}</td></tr>`;
+    });
+    html += '</table>';
+    content.innerHTML = html;
+  }
+
+  function escapeHtml(str){
+    if(!str) return '';
+    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function exportCSV(){
+    if(cachedRows.length === 0){ alert('Nenhuma inscrição pra exportar ainda.'); return; }
+    const headers = ['Nome','Idade','WhatsApp','Indicado por','Data'];
+    const rows = cachedRows.map(r => [r.nome, r.idade, r.whatsapp, r.indicadoPor||'', new Date(r.timestamp).toLocaleString('pt-BR')]);
+    let csv = headers.join(';') + '\n';
+    rows.forEach(row=>{
+      csv += row.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(';') + '\n';
+    });
+    const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'inscricoes-celula-imparaveis.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+</script>
+
+</body>
+</html>
